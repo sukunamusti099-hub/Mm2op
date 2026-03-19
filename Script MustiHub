@@ -1,0 +1,74 @@
+-- [[ ELITE HUB v3.3 - "W" BUTTON & GUN ESP ]]
+local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+local Main = Instance.new("Frame", ScreenGui)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.Size = UDim2.new(0, 520, 0, 420)
+Main.Position = UDim2.new(0.5, -260, 0.4, -210)
+Main.Active = true; Main.Draggable = true
+Instance.new("UIStroke", Main).Color = Color3.fromRGB(255, 0, 50)
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 15)
+
+-- HEADER
+local Header = Instance.new("Frame", Main)
+Header.Size = UDim2.new(1, 0, 0, 45); Header.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Instance.new("UICorner", Header)
+local Title = Instance.new("TextLabel", Header)
+Title.Size = UDim2.new(1, 0, 1, 0); Title.Text = "ELITE HUB v3.3 - W EDITION"; Title.TextColor3 = Color3.fromRGB(255, 255, 255); Title.Font = Enum.Font.GothamBold; Title.TextSize = 16; Title.BackgroundTransparency = 1
+
+-- [[ 🔧 KONTROLLER ]]
+local LeftScroll = Instance.new("ScrollingFrame", Main)
+LeftScroll.Position = UDim2.new(0, 10, 0, 60); LeftScroll.Size = UDim2.new(0.46, 0, 0.65, 0); LeftScroll.BackgroundTransparency = 1; LeftScroll.CanvasSize = UDim2.new(0,0,2.5,0); LeftScroll.ScrollBarThickness = 0
+local LList = Instance.new("UIListLayout", LeftScroll); LList.Padding = UDim.new(0, 6)
+
+local RightHolder = Instance.new("Frame", Main)
+RightHolder.Position = UDim2.new(0.52, 5, 0, 60); RightHolder.Size = UDim2.new(0.45, 0, 0.65, 0); RightHolder.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Instance.new("UICorner", RightHolder)
+local RightScroll = Instance.new("ScrollingFrame", RightHolder)
+RightScroll.Size = UDim2.new(1, -10, 1, -10); RightScroll.Position = UDim2.new(0, 5, 0, 5); RightScroll.BackgroundTransparency = 1; RightScroll.ScrollBarThickness = 2
+local RList = Instance.new("UIListLayout", RightScroll); RList.Padding = UDim.new(0, 4)
+
+-- [[ SİSTEM FONKSİYONLARI ]]
+local function UpdateList()
+    for _, v in pairs(RightScroll:GetChildren()) do if v:IsA("Frame") then v:Destroy() end end
+    for _, p in pairs(game.Players:GetPlayers()) do
+        local f = Instance.new("Frame", RightScroll); f.Size = UDim2.new(1, 0, 0, 30); f.BackgroundColor3 = Color3.fromRGB(35, 35, 35); Instance.new("UICorner", f)
+        local role, col = "MASUM", Color3.fromRGB(255, 255, 255)
+        if p.Backpack:FindFirstChild("Knife") or (p.Character and p.Character:FindFirstChild("Knife")) then role, col = "KATİL", Color3.fromRGB(255, 0, 0)
+        elseif p.Backpack:FindFirstChild("Gun") or (p.Character and p.Character:FindFirstChild("Gun")) then role, col = "ŞERİF", Color3.fromRGB(0, 150, 255) end
+        local t = Instance.new("TextLabel", f); t.Size = UDim2.new(1, -10, 1, 0); t.Position = UDim2.new(0, 5, 0, 0); t.BackgroundTransparency = 1; t.Font = Enum.Font.GothamBold; t.TextSize = 10; t.TextColor3 = col; t.TextXAlignment = Enum.TextXAlignment.Left; t.Text = role .. " | " .. p.DisplayName
+        if _G.ESP and p.Character and p ~= game.Players.LocalPlayer then local h = p.Character:FindFirstChild("EliteH") or Instance.new("Highlight", p.Character); h.Name = "EliteH"; h.FillColor = col; h.Enabled = true end
+    end
+end
+
+local function AddToggle(name, color, callback)
+    local s = false; local b = Instance.new("TextButton", LeftScroll)
+    b.Size = UDim2.new(0.95, 0, 0, 35); b.BackgroundColor3 = Color3.fromRGB(30, 30, 30); b.Text = name; b.TextColor3 = Color3.fromRGB(180, 180, 180); b.Font = Enum.Font.GothamBold; b.TextSize = 10; Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() s = not s; b.BackgroundColor3 = s and color or Color3.fromRGB(30, 30, 30); b.TextColor3 = s and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(180, 180, 180); callback(s) end)
+end
+
+-- [[ ÖZELLİKLER ]]
+AddToggle("🔪 MURDER AIM", Color3.fromRGB(200, 0, 0), function(v) _G.MurdAim = v; task.spawn(function() while _G.MurdAim do for _,p in pairs(game.Players:GetPlayers()) do if p.Character and (p.Backpack:FindFirstChild("Gun") or p.Character:FindFirstChild("Gun")) then workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, p.Character.Head.Position) end end; task.wait() end end) end)
+AddToggle("🎯 SHERIFF AIM", Color3.fromRGB(0, 100, 250), function(v) _G.SheriffAim = v; task.spawn(function() while _G.SheriffAim do for _,p in pairs(game.Players:GetPlayers()) do if p.Character and (p.Backpack:FindFirstChild("Knife") or p.Character:FindFirstChild("Knife")) then workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position, p.Character.Head.Position) end end; task.wait() end end) end)
+AddToggle("🔫 DROPPED GUN ESP", Color3.fromRGB(0, 255, 200), function(v) _G.GunESP = v; task.spawn(function() while _G.GunESP do local g = workspace:FindFirstChild("GunDrop") or workspace:FindFirstChild("Gun"); if g and g:IsA("Model") then local h = g:FindFirstChild("EH") or Instance.new("Highlight", g); h.Name = "EH"; h.FillColor = Color3.fromRGB(0, 255, 255) end; task.wait(1) end end) end)
+AddToggle("🌈 ESP & REFRESH", Color3.fromRGB(100, 0, 200), function(v) _G.ESP = v; UpdateList() end)
+
+-- OTOMATİK LİSTE GÜNCELLEME
+task.spawn(function() while task.wait(3) do UpdateList() end end)
+
+-- [[ CHAT BUTTONS ]]
+local function ChatBtn(t, m, p, c)
+    local b = Instance.new("TextButton", Main); b.Size = UDim2.new(0.28, 0, 0, 50); b.Position = p; b.BackgroundColor3 = c; b.Text = t; b.Font = Enum.Font.GothamBold; b.TextColor3 = Color3.fromRGB(255,255,255); Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() 
+        local ts = game:GetService("TextChatService")
+        if ts.ChatVersion == Enum.ChatVersion.TextChatService then 
+            ts.TextChannels.RBXGeneral:SendAsync(m) 
+        else 
+            game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(m, "All") 
+        end 
+    end)
+end
+
+-- ALTTTAKİ 3'LÜ CHAT TUŞLARI (W eklendi)
+ChatBtn("SAY GG", "GG WP", UDim2.new(0.03, 0, 0.85, 0), Color3.fromRGB(0, 120, 40))
+ChatBtn("SAY W", "W", UDim2.new(0.36, 0, 0.85, 0), Color3.fromRGB(0, 100, 250)) -- Mavi W Butonu
+ChatBtn("SAY EZ", "EZ BOYS", UDim2.new(0.69, 0, 0.85, 0), Color3.fromRGB(150, 0, 0))
